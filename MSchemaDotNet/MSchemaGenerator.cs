@@ -9,13 +9,6 @@ using System.Text;
 
 namespace MSchemaDotNet
 {
-    public interface IMSchemaGeneratorLight
-    {
-        Task<MSchema?> GetMSchema();
-        Task<(string? dbSchema, string? prompt)> GetSchemaAndPrompt(string question, string? evidence = null);
-        Task<string?> GetPrompt(string question, string? evidence = null);
-    }
-
     public class MSchemaGeneratorLight : IMSchemaGeneratorLight
     {
         private readonly ILogger<MSchemaGeneratorLight> _logger;
