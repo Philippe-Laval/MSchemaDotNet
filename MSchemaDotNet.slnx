@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MSchemaDotNet.Tests/MSchemaDotNet.Tests.csproj" Id="0a2696e1-c20a-43f4-810e-a1454464c788" />
+  <Project Path="MSchemaDotNet.Tool/MSchemaDotNet.Tool.csproj" Id="7e913755-4374-4bff-b1ac-85a303961309" />
+  <Project Path="MSchemaDotNet/MSchemaDotNet.csproj" Id="3aaaaad2-a210-4476-945e-af2b21fb09aa" />
+</Solution>
