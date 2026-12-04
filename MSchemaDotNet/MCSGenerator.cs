@@ -26,8 +26,13 @@ namespace MSchemaDotNet
         /// Get the description of the database table ("table_name(column_name)" and links between table)
         /// </summary>
         /// <param name="tablesFilter">Optional list of table thta servers as a filter in the output.</param>
+        /// <param name="includeColumnTypes">Optional boolean to include column types in the output.</param>
+        /// <param name="includeForeignKeys">Optional boolean to include foreign key relationships in the output.</param>
         /// <returns></returns>
-        public async Task<string?> GetTableDescriptions(IReadOnlyList<string>? tablesFilter = null)
+        public async Task<string?> GetTableDescriptions(
+            bool includeColumnTypes = false,
+            bool includeForeignKeys = true,
+            IReadOnlyList<string>? tablesFilter = null)
         {
             // Create connector using factory
             var connector = ConnectorFactory.CreateConnector(Config);
@@ -53,25 +58,30 @@ namespace MSchemaDotNet
                         _logger.LogInformation("Table: {TableName}", table.Name);
                     }
 
-                    string columnNames = String.Join(", ", table.Columns.Select(c => $"{c.Name}"));
+                    string columnNames =
+                        includeColumnTypes ? String.Join(",", table.Columns.Select(c => $"{c.Name}:{c.Type}"))
+                        : String.Join(",", table.Columns.Select(c => $"{c.Name}"));
 
                     sb.AppendLine($"# {table.Name}({columnNames})");
                 }
 
-                sb.AppendLine($"#");
-
-                foreach (var table in dbInfo.Tables)
+                if (includeForeignKeys)
                 {
-                    if (tablesFilter != null && !tablesFilter.Contains(table.Name))
-                    {
-                        continue;
-                    }
+                    sb.AppendLine($"#");
 
-                    foreach (var fk in table.ForeignKeys)
+                    foreach (var table in dbInfo.Tables)
                     {
-                        foreach (var c in fk.Columns)
+                        if (tablesFilter != null && !tablesFilter.Contains(table.Name))
                         {
-                            sb.AppendLine($"# {fk.SourceTable}.{c.SourceColumn}={fk.TargetTable}.{c.TargetColumn}");
+                            continue;
+                        }
+
+                        foreach (var fk in table.ForeignKeys)
+                        {
+                            foreach (var c in fk.Columns)
+                            {
+                                sb.AppendLine($"# {fk.SourceTable}.{c.SourceColumn}={fk.TargetTable}.{c.TargetColumn}");
+                            }
                         }
                     }
                 }

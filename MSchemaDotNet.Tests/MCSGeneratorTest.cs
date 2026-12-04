@@ -41,26 +41,28 @@ namespace MSchemaDotNet.Tests
             ILogger<MCSGenerator> logger = loggerFactory.CreateLogger<MCSGenerator>();
 
             MCSGenerator mcsGenerator = new MCSGenerator(config, logger);
-            string? tables = await mcsGenerator.GetTableDescriptions();
+            string? tables = await mcsGenerator.GetTableDescriptions(
+                includeColumnTypes: false,
+                includeForeignKeys: true);
             Assert.IsNotNull(tables);
 
             string expected = 
 """
-# author(aid, homepage, name, oid)
-# cite(cited, citing)
-# conference(cid, homepage, name)
-# domain(did, name)
-# domain_author(aid, did)
-# domain_conference(cid, did)
-# domain_journal(did, jid)
-# domain_keyword(did, kid)
-# domain_publication(did, pid)
-# journal(homepage, jid, name)
-# keyword(keyword, kid)
-# organization(continent, homepage, name, oid)
-# publication(abstract, cid, citation_num, jid, pid, reference_num, title, year)
-# publication_keyword(pid, kid)
-# writes(aid, pid)
+# author(aid,homepage,name,oid)
+# cite(cited,citing)
+# conference(cid,homepage,name)
+# domain(did,name)
+# domain_author(aid,did)
+# domain_conference(cid,did)
+# domain_journal(did,jid)
+# domain_keyword(did,kid)
+# domain_publication(did,pid)
+# journal(homepage,jid,name)
+# keyword(keyword,kid)
+# organization(continent,homepage,name,oid)
+# publication(abstract,cid,citation_num,jid,pid,reference_num,title,year)
+# publication_keyword(pid,kid)
+# writes(aid,pid)
 #
 # cite.citing=publication.pid
 # cite.cited=publication.pid
@@ -119,14 +121,17 @@ namespace MSchemaDotNet.Tests
             MCSGenerator mcsGenerator = new MCSGenerator(config, logger);
 
             List<string> tablesFilter = new List<string> { "author", "domain", "domain_author" };
-            string? tables = await mcsGenerator.GetTableDescriptions(tablesFilter);
+            string? tables = await mcsGenerator.GetTableDescriptions(
+                includeColumnTypes: false,
+                includeForeignKeys: true,
+                tablesFilter: tablesFilter);
             Assert.IsNotNull(tables);
 
             string expected = 
 """
-# author(aid, homepage, name, oid)
-# domain(did, name)
-# domain_author(aid, did)
+# author(aid,homepage,name,oid)
+# domain(did,name)
+# domain_author(aid,did)
 #
 # domain_author.did=domain.did
 # domain_author.aid=author.aid
@@ -136,16 +141,57 @@ namespace MSchemaDotNet.Tests
             {
                 Assert.Contains(line, tables, $"Expected line '{line}' not found in the output.");
             }
-
-            Assert.Contains("author(aid, homepage, name, oid)", tables);
-            Assert.Contains("domain(did, name)", tables);
-            Assert.Contains("domain_author(aid, did)", tables);
-            Assert.Contains("domain_author.did=domain.did", tables);
-            Assert.Contains("domain_author.aid=author.aid", tables);
-
-            //Assert.AreEqual(expected, tables);
         }
 
+        [TestMethod]
+        public async Task TestGetTableDescriptions_WithTypeWithoutForeignKeysWithFilter()
+        {
+            string databaseName = "academic";
+            string databasePath = System.IO.Path.Combine(DatabaseDirectory, databaseName, $"{databaseName}.sqlite");
+
+            var config = new DatabaseConfig
+            {
+                Host = "localhost",
+                Type = DatabaseType.Sqlite,
+                DatabaseName = databaseName,
+                DatabasePath = databasePath,
+                SampleData = new SampleDataConfig
+                {
+                    Limit = 5,
+                    ExcludeBinaryData = true,
+                    ExcludeTextData = false
+                }
+            };
+
+            using var loggerFactory = LoggerFactory.Create(builder =>
+            {
+                builder.SetMinimumLevel(LogLevel.Debug);
+                builder.AddProvider(new TestContextLoggerProvider(TestContext));
+            });
+            ILogger<MCSGenerator> logger = loggerFactory.CreateLogger<MCSGenerator>();
+
+            MCSGenerator mcsGenerator = new MCSGenerator(config, logger);
+
+            List<string> tablesFilter = new List<string> { "author", "domain", "domain_author" };
+            string? tables = await mcsGenerator.GetTableDescriptions(
+                includeColumnTypes: true,
+                includeForeignKeys: false,
+                tablesFilter: tablesFilter);
+            Assert.IsNotNull(tables);
+
+            string expected =
+"""
+# author(aid:INT,homepage:TEXT,name:TEXT,oid:INT)
+# domain(did:INT,name:TEXT)
+# domain_author(aid:INT,did:INT)
+""";
+            string[] lines = expected.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var line in lines)
+            {
+                Assert.Contains(line, tables, $"Expected line '{line}' not found in the output.");
+            }
+
+        }
 
     }
 }

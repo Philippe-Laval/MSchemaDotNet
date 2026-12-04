@@ -6,6 +6,9 @@ namespace MSchemaDotNet
     {
         DatabaseConfig Config { get; set; }
 
-        Task<string?> GetTableDescriptions(IReadOnlyList<string>? tablesFilter = null);
+        Task<string?> GetTableDescriptions(
+            bool includeColumnTypes = false,
+            bool includeForeignKeys = true,
+            IReadOnlyList<string>? tablesFilter = null);
     }
 }
