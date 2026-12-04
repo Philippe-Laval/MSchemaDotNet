@@ -13,10 +13,8 @@ namespace MSchemaDotNet.Tests
 
         private const string DatabaseDirectory = @"C:\CodeGithubPerso\BenchmarkSpider\BenchmarkSpider.Library\spider\database";
 
-
-
         [TestMethod]
-        public async Task TestCompleteWorkflow_GetDatabaseInfo()
+        public async Task TestGetTableDescriptions_WithoutFilter()
         {
             string databaseName = "academic";
             string databasePath = System.IO.Path.Combine(DatabaseDirectory, databaseName, $"{databaseName}.sqlite");
@@ -43,9 +41,111 @@ namespace MSchemaDotNet.Tests
             ILogger<MCSGenerator> logger = loggerFactory.CreateLogger<MCSGenerator>();
 
             MCSGenerator mcsGenerator = new MCSGenerator(config, logger);
-            string? tables = await mcsGenerator.GetTables();
+            string? tables = await mcsGenerator.GetTableDescriptions();
             Assert.IsNotNull(tables);
 
+            string expected = 
+"""
+# author(aid, homepage, name, oid)
+# cite(cited, citing)
+# conference(cid, homepage, name)
+# domain(did, name)
+# domain_author(aid, did)
+# domain_conference(cid, did)
+# domain_journal(did, jid)
+# domain_keyword(did, kid)
+# domain_publication(did, pid)
+# journal(homepage, jid, name)
+# keyword(keyword, kid)
+# organization(continent, homepage, name, oid)
+# publication(abstract, cid, citation_num, jid, pid, reference_num, title, year)
+# publication_keyword(pid, kid)
+# writes(aid, pid)
+#
+# cite.citing=publication.pid
+# cite.cited=publication.pid
+# domain_author.did=domain.did
+# domain_author.aid=author.aid
+# domain_conference.did=domain.did
+# domain_conference.cid=conference.cid
+# domain_journal.did=domain.did
+# domain_journal.jid=journal.jid
+# domain_keyword.did=domain.did
+# domain_keyword.kid=keyword.kid
+# domain_publication.did=domain.did
+# domain_publication.pid=publication.pid
+# publication.cid=conference.cid
+# publication.jid=journal.jid
+# publication_keyword.kid=keyword.kid
+# publication_keyword.pid=publication.pid
+# writes.aid=author.aid
+# writes.pid=publication.pid
+""";
+
+            string[] lines = expected.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var line in lines)
+            {
+                Assert.Contains(line, tables, $"Expected line '{line}' not found in the output.");
+            }
         }
+
+        [TestMethod]
+        public async Task TestGetTableDescriptions_WithFilter()
+        {
+            string databaseName = "academic";
+            string databasePath = System.IO.Path.Combine(DatabaseDirectory, databaseName, $"{databaseName}.sqlite");
+
+            var config = new DatabaseConfig
+            {
+                Host = "localhost",
+                Type = DatabaseType.Sqlite,
+                DatabaseName = databaseName,
+                DatabasePath = databasePath,
+                SampleData = new SampleDataConfig
+                {
+                    Limit = 5,
+                    ExcludeBinaryData = true,
+                    ExcludeTextData = false
+                }
+            };
+
+            using var loggerFactory = LoggerFactory.Create(builder =>
+            {
+                builder.SetMinimumLevel(LogLevel.Debug);
+                builder.AddProvider(new TestContextLoggerProvider(TestContext));
+            });
+            ILogger<MCSGenerator> logger = loggerFactory.CreateLogger<MCSGenerator>();
+
+            MCSGenerator mcsGenerator = new MCSGenerator(config, logger);
+
+            List<string> tablesFilter = new List<string> { "author", "domain", "domain_author" };
+            string? tables = await mcsGenerator.GetTableDescriptions(tablesFilter);
+            Assert.IsNotNull(tables);
+
+            string expected = 
+"""
+# author(aid, homepage, name, oid)
+# domain(did, name)
+# domain_author(aid, did)
+#
+# domain_author.did=domain.did
+# domain_author.aid=author.aid
+""";
+            string[] lines = expected.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var line in lines)
+            {
+                Assert.Contains(line, tables, $"Expected line '{line}' not found in the output.");
+            }
+
+            Assert.Contains("author(aid, homepage, name, oid)", tables);
+            Assert.Contains("domain(did, name)", tables);
+            Assert.Contains("domain_author(aid, did)", tables);
+            Assert.Contains("domain_author.did=domain.did", tables);
+            Assert.Contains("domain_author.aid=author.aid", tables);
+
+            //Assert.AreEqual(expected, tables);
+        }
+
+
     }
 }

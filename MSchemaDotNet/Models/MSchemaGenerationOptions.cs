@@ -12,6 +12,12 @@ namespace MSchemaDotNet.Models
         /// </summary>
         public IReadOnlyDictionary<string, IReadOnlyList<string>>? TablesAndTheirColumnsForMSchema { get; init; } = null;
 
+        public MSchemaGenerationLightOptions(IReadOnlyDictionary<string, IReadOnlyList<string>>? tablesAndTheirColumnsForMSchema = null)
+        {
+            // If TablesAndTheirColumnsForMSchema is null, all tables and columns will be included in the generated M-Schema
+            TablesAndTheirColumnsForMSchema = tablesAndTheirColumnsForMSchema;
+        }
+
 
         /// <summary>
         /// Load generation options in "appsettings.json".
