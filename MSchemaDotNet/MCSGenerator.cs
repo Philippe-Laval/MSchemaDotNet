@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using MSchemaDotNet.Connectors;
 using MSchemaDotNet.Models;
 using MSchemaDotNet.Types;
-using MySqlX.XDevAPI.Relational;
 using System;
 using System.Collections.Generic;
 using System.Text;
