@@ -21,6 +21,60 @@ namespace MSchemaDotNet
             Config = config;
         }
 
+        public async Task<string> GetPromptForTableLinking(string databaseType, string question, List<string> knowledgeEvidences)
+        {
+            string? schema = await GetTableDescriptions(includeColumnTypes: false,
+                includeForeignKeys: true,
+                tablesFilter: null) ?? string.Empty;
+            return SchemaLinkingPrompts.GetPromptForTableLinking(databaseType, schema, question, knowledgeEvidences);
+        }
+
+        public async Task<string> GetPromptForColumnLinking(string databaseType, IReadOnlyList<string> tablesFilter, string question, List<string> knowledgeEvidences)
+        {
+            string? schema = await GetTableDescriptions(includeColumnTypes: false, 
+                includeForeignKeys: true, 
+                tablesFilter: tablesFilter) ?? string.Empty;
+
+            return SchemaLinkingPrompts.GetPromptForColumnLinking(databaseType, schema, question, knowledgeEvidences);
+        }
+
+        public async Task<string> GetPromptForQuestionMasking(string databaseType, string question, List<string> knowledgeEvidences)
+        {
+            string? schema = await GetTableDescriptions(includeColumnTypes: false,
+                includeForeignKeys: true,
+                tablesFilter: null) ?? string.Empty;
+            return SchemaLinkingPrompts.GetPromptForQuestionMasking(databaseType, schema, question, knowledgeEvidences);
+        }
+
+        public async Task<string> GetPromptForSQLGeneration(string databaseType, IReadOnlyList<string> tablesFilter,
+            string question, List<string> knowledgeEvidences,
+            List<Example> examples)
+        {
+            string schema = await GetTableDescriptions(includeColumnTypes: false,
+                includeForeignKeys: true,
+                tablesFilter: tablesFilter) ?? string.Empty;
+            string typeAndDescriptionForColumns = await GetColumnTypeAndDescriptions(tablesFilter) ?? string.Empty;
+            string rowsInCsvFormat = await GetSampleRowsInCsvFormat(tablesFilter) ?? string.Empty;
+
+            return SchemaLinkingPrompts.GetPromptForSQLGeneration(databaseType, schema, typeAndDescriptionForColumns, rowsInCsvFormat, question, knowledgeEvidences, examples);
+        }
+
+        public async Task<string> GetPromptforSQLSelection(string databaseType,
+            IReadOnlyList<string> tablesFilter,
+            string question, List<string> knowledgeEvidences,
+            List<Example> examples,
+            List<string> candidateSQLs)
+        {
+            string schema = await GetTableDescriptions(includeColumnTypes: false,
+                includeForeignKeys: true,
+                tablesFilter: tablesFilter) ?? string.Empty;
+            string typeAndDescriptionForColumns = await GetColumnTypeAndDescriptions(tablesFilter) ?? string.Empty;
+            string rowsInCsvFormat = await GetSampleRowsInCsvFormat(tablesFilter) ?? string.Empty;
+
+            return SchemaLinkingPrompts.GetPromptforSQLSelection(databaseType, schema, typeAndDescriptionForColumns, rowsInCsvFormat, question, knowledgeEvidences, examples, candidateSQLs);
+        }
+
+
         /// <summary>
         /// Get the description of the database table ("table_name(column_name)" and links between table)
         /// </summary>
