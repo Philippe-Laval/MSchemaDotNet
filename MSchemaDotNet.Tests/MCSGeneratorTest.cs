@@ -359,5 +359,46 @@ namespace MSchemaDotNet.Tests
             Assert.IsNotNull(prompt);
         }
 
+        [TestMethod]
+        public async Task TestGetPromptForColumnLinking()
+        {
+            string databaseName = "architecture";
+            string databasePath = System.IO.Path.Combine(DatabaseDirectory, databaseName, $"{databaseName}.sqlite");
+
+            var config = new DatabaseConfig
+            {
+                Host = "localhost",
+                Type = DatabaseType.Sqlite,
+                DatabaseName = databaseName,
+                DatabasePath = databasePath,
+                SampleData = new SampleDataConfig
+                {
+                    Limit = 5,
+                    ExcludeBinaryData = true,
+                    ExcludeTextData = false
+                }
+            };
+
+            using var loggerFactory = LoggerFactory.Create(builder =>
+            {
+                builder.SetMinimumLevel(LogLevel.Debug);
+                builder.AddProvider(new TestContextLoggerProvider(TestContext));
+            });
+            ILogger<MCSGenerator> logger = loggerFactory.CreateLogger<MCSGenerator>();
+
+            MCSGenerator mcsGenerator = new MCSGenerator(config, logger);
+            List<string> tablesFilter = new List<string> { "architect", "bridge" };
+
+            string databaseType = "SQLite";
+            string question = "List the bridge's name and architect's name for the bridge of each architects.";
+            List<string> knowledgeEvidences = new List<string>()
+            {
+                "Use the table 'bridge' to find all bridges of each architect."
+            };
+
+            string prompt = await mcsGenerator.GetPromptForColumnLinking(databaseType, tablesFilter, question, knowledgeEvidences);
+            Assert.IsNotNull(prompt);
+        }
+
     }
 }
