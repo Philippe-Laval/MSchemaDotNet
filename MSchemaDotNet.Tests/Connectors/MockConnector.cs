@@ -1,3 +1,4 @@
+using Google.Protobuf.WellKnownTypes;
 using MSchemaDotNet.Connectors;
 using MSchemaDotNet.Types;
 
@@ -224,7 +225,7 @@ internal sealed class MockConnector : BaseConnector
         {
             IReadOnlyList<ColumnInfo> columns = await GetColumnsAsync(database, table, cancellationToken);
 
-            string csvHeader = string.Join(",", columns.Select(c => c.Name));
+            string csvHeader = string.Join(",", columns.Select(c => AlwaysEscapeCsv(c.Name)));
             result.Add(csvHeader);
 
             if (_sampleData.TryGetValue(database, out var dbData) &&
@@ -267,14 +268,14 @@ internal sealed class MockConnector : BaseConnector
                         {
                             if (data is not null && index < data.Count)
                             {
-                                return data[index] ?? string.Empty;
+                                return AlwaysEscapeCsv(data[index]);
                             }
                             else
                             {
-                                return string.Empty;
+                                return AlwaysEscapeCsv(null);
                             }   
                         }
-                        return string.Empty;
+                        return AlwaysEscapeCsv(null);
                     }));
 
                     result.Add(csvRow);

@@ -1,5 +1,6 @@
-using Oracle.ManagedDataAccess.Client;
+using Google.Protobuf.WellKnownTypes;
 using MSchemaDotNet.Types;
+using Oracle.ManagedDataAccess.Client;
 
 namespace MSchemaDotNet.Connectors;
 
@@ -281,7 +282,7 @@ public sealed class OceanBaseOracleConnector : BaseConnector
         {
             IReadOnlyList<ColumnInfo> columns = await GetColumnsAsync(database, table, cancellationToken);
 
-            string csvHeader = string.Join(",", columns.Select(c => c.Name));
+            string csvHeader = string.Join(",", columns.Select(c => AlwaysEscapeCsv(c.Name)));
             result.Add(csvHeader);
 
             string selectAllColumnsPart = string.Join(", ", columns.Select(c => $"\"{c.Name}\""));
@@ -306,11 +307,11 @@ public sealed class OceanBaseOracleConnector : BaseConnector
                     if (!reader.IsDBNull(i))
                     {
                         var value = reader.GetValue(i)?.ToString();
-                        csvRowValue.Add(value ?? "null");
+                        csvRowValue.Add(AlwaysEscapeCsv(value));
                     }
                     else
                     {
-                        csvRowValue.Add("null");
+                        csvRowValue.Add(AlwaysEscapeCsv(null));
                     }
                 }
                 result.Add(string.Join(",", csvRowValue));

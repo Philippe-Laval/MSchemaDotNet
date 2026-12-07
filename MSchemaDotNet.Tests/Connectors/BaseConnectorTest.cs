@@ -146,19 +146,19 @@ public sealed class BaseConnectorTest
 
         Assert.IsNotNull(sampleData);
         Assert.HasCount(4, sampleData);
-        Assert.AreEqual("id,username,email,profile_image,bio", sampleData[0]);
-        Assert.AreEqual("1,alice,alice@example.com,<binary data>,Long bio text...", sampleData[1]);
-        Assert.AreEqual("2,bob,bob@example.com,<binary data>,Another long bio...", sampleData[2]);
-        Assert.AreEqual("3,charlie,charlie@example.com,<binary data>,More text...", sampleData[3]);
+        Assert.AreEqual("\"id\",\"username\",\"email\",\"profile_image\",\"bio\"", sampleData[0]);   
+        Assert.AreEqual("\"1\",\"alice\",\"alice@example.com\",\"<binary data>\",\"Long bio text...\"", sampleData[1]);
+        Assert.AreEqual("\"2\",\"bob\",\"bob@example.com\",\"<binary data>\",\"Another long bio...\"", sampleData[2]);
+        Assert.AreEqual("\"3\",\"charlie\",\"charlie@example.com\",\"<binary data>\",\"More text...\"", sampleData[3]);
 
         sampleData = await connector.GetSampleInCsvFormatAsync("testdb", "Orders", 99);
 
         Assert.IsNotNull(sampleData);
         Assert.HasCount(4, sampleData);
-        Assert.AreEqual("order_id,user_id,total", sampleData[0]);
-        Assert.AreEqual("101,1,99.99", sampleData[1]);
-        Assert.AreEqual("102,2,149.50", sampleData[2]);
-        Assert.AreEqual("103,1,250.00", sampleData[3]);
+        Assert.AreEqual("\"order_id\",\"user_id\",\"total\"", sampleData[0]);
+        Assert.AreEqual("\"101\",\"1\",\"99.99\"", sampleData[1]);
+        Assert.AreEqual("\"102\",\"2\",\"149.50\"", sampleData[2]);
+        Assert.AreEqual("\"103\",\"1\",\"250.00\"", sampleData[3]);
     }
 
 

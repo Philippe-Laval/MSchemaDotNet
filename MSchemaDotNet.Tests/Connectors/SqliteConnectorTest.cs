@@ -291,11 +291,11 @@ public sealed class SqliteConnectorTest
         Assert.IsNotNull(sampleData);
         Assert.IsNotEmpty(sampleData);
         Assert.IsLessThanOrEqualTo(4, sampleData.Count);
-        Assert.AreEqual("id,username,email,age,bio,avatar,created_at", sampleData[0]);
-        // Dos net compare the time stamp of creation whuch depends on the unit test
-        Assert.Contains("1,alice,alice@example.com,25,Software engineer,null", sampleData[1]);
-        Assert.Contains("2,bob,bob@example.com,30,Product manager,null", sampleData[2]);
-        Assert.Contains("3,charlie,charlie@example.com,28,Designer,null", sampleData[3]);
+        Assert.AreEqual("\"id\",\"username\",\"email\",\"age\",\"bio\",\"avatar\",\"created_at\"", sampleData[0]);
+        // Does not compare the time stamp of creation which depends on the unit test
+        Assert.Contains("\"1\",\"alice\",\"alice@example.com\",\"25\",\"Software engineer\",\"null\"", sampleData[1]);
+        Assert.Contains("\"2\",\"bob\",\"bob@example.com\",\"30\",\"Product manager\",\"null\"", sampleData[2]);
+        Assert.Contains("\"3\",\"charlie\",\"charlie@example.com\",\"28\",\"Designer\",\"null\"", sampleData[3]);
 
         await connector.DisconnectAsync();
     }

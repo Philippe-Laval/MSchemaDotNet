@@ -343,4 +343,29 @@ public abstract class BaseConnector
         ];
         return textTypes.Any(t => type.ToUpper().Contains(t, StringComparison.Ordinal));
     }
+
+    public string AlwaysEscapeCsv(string? value)
+    {
+        string escapted = "\"" + (value ?? "null").Replace("\"", "\"\"") + "\"";
+        return escapted;
+    }
+
+    public string EscapeCsv(string? value)
+    {
+        if (value == null)
+            return "null";
+
+        if (string.IsNullOrWhiteSpace(value))
+            return "\"\"";
+
+        if (value.Contains(',') ||
+            value.Contains('"') ||
+            value.Contains('\r') ||
+            value.Contains('\n'))
+        {
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+
+        return value;
+    }
 }

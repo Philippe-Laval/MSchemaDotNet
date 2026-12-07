@@ -68,7 +68,7 @@ namespace MSchemaDotNet
             where "reasoning" is a string that explains the reasoning behind the selection of tables, 
             and "tables" is an array of strings representing the names of the selected tables.
             
-            ### YourAnswer:
+            ### Your Answer:
             """;
         }   
 
@@ -133,7 +133,7 @@ namespace MSchemaDotNet
             where "reasoning" is a string that explains the reasoning behind the selection of columns,
             and "columns" is an array of strings representing the names of the selected columns in the format "table_name.column_name".
             
-            ### YourAnswer:
+            ### Your Answer:
             """;
         }
 
@@ -360,7 +360,7 @@ namespace MSchemaDotNet
             where "reasoning" is a string that explains the reasoning steps behind the generation of the SQL,
             and "sql" is a string representing the final generated SQL.
 
-            ###YourAnswer:
+            ### Your Answer:
             """;
         }
 

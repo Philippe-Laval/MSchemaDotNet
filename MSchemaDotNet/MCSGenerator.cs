@@ -112,10 +112,10 @@ namespace MSchemaDotNet
                     }
 
                     string columnNames =
-                        includeColumnTypes ? String.Join(",", table.Columns.Select(c => $"{c.Name}:{c.Type}"))
-                        : String.Join(",", table.Columns.Select(c => $"{c.Name}"));
+                        includeColumnTypes ? String.Join(", ", table.Columns.Select(c => $"{c.Name}: {c.Type}"))
+                        : String.Join(", ", table.Columns.Select(c => $"{c.Name}"));
 
-                    sb.AppendLine($"# {table.Name}({columnNames})");
+                    sb.AppendLine($"# {table.Name} ( {columnNames} )");
                 }
 
                 if (includeForeignKeys)
@@ -133,7 +133,7 @@ namespace MSchemaDotNet
                         {
                             foreach (var c in fk.Columns)
                             {
-                                sb.AppendLine($"# {fk.SourceTable}.{c.SourceColumn}={fk.TargetTable}.{c.TargetColumn}");
+                                sb.AppendLine($"# {fk.SourceTable}.{c.SourceColumn} = {fk.TargetTable}.{c.TargetColumn}");
                             }
                         }
                     }
@@ -237,17 +237,10 @@ namespace MSchemaDotNet
                         _logger.LogInformation("Table: {TableName}", table.Name);
                     }
 
-                    int maxCount = 0;
-                    foreach (var column in table.Columns)
-                    {
-                        int count = column.Examples is not null ? column.Examples.Count : 0;
-                        if (count > maxCount)
-                        {
-                            maxCount = count;
-                        }
-                    }
+                    IReadOnlyList<string> csvLines = await connector.GetSampleInCsvFormatAsync(Config.DatabaseName ?? "main",
+                        table.Name, Config.SampleData.Limit);
 
-                    if (maxCount == 0)
+                    if (csvLines.Count <= 1)
                     {
                         _logger.LogInformation("No sample data available for table {TableName}, skipping.", table.Name);
                         continue;
@@ -255,33 +248,11 @@ namespace MSchemaDotNet
 
                     sb.AppendLine($"# [{table.Name}]");
 
-                    string csvHeader = string.Join(",", table.Columns.Select(c => c.Name));
-                    sb.AppendLine(csvHeader);
-
-                    for (int i = 0; i < Math.Min(maxCount, Config.SampleData.Limit); i++)
+                    foreach (var line in csvLines)
                     {
-                        List<string> rowValues = new List<string>();
-
-                        foreach (var column in table.Columns)
-                        {
-                            string value;
-
-                            if (column.Examples is null || i >= column.Examples.Count)
-                            {
-                                value = "";
-                            }
-                            else
-                            {
-                                value = column.Examples[i];
-                            }
-
-                            rowValues.Add(value);
-                        }
-                        
-                        string csvRow = string.Join(",", rowValues);
-                        sb.AppendLine(csvRow);
+                        sb.AppendLine(line);
                     }
-          
+
                     sb.AppendLine("");
                 }
 

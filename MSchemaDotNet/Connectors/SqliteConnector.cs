@@ -221,7 +221,7 @@ public sealed class SqliteConnector : BaseConnector
         {
             IReadOnlyList<ColumnInfo> columns = await GetColumnsAsync(database, table, cancellationToken);
 
-            string csvHeader = string.Join(",", columns.Select(c => c.Name));
+            string csvHeader = string.Join(",", columns.Select(c => AlwaysEscapeCsv(c.Name)));
             result.Add(csvHeader);
 
             string selectAllColumnsPart = string.Join(", ", columns.Select(c => QuoteIdentifier(c.Name)));
@@ -244,11 +244,11 @@ public sealed class SqliteConnector : BaseConnector
                     if (!reader.IsDBNull(i))
                     {
                         var value = reader.GetValue(i)?.ToString();
-                        csvRowValue.Add(value ?? "null");
+                        csvRowValue.Add(AlwaysEscapeCsv(value));
                     }
                     else
                     {
-                        csvRowValue.Add("null");
+                        csvRowValue.Add(AlwaysEscapeCsv(null));
                     }
                 }
                 result.Add(string.Join(",", csvRowValue));
