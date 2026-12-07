@@ -100,5 +100,56 @@ namespace MSchemaDotNet
             }
         }
 
+
+        public async Task<string?> GetColumnTypeAndDescriptions(IReadOnlyList<string>? tablesFilter = null)
+        {
+            // Create connector using factory
+            var connector = ConnectorFactory.CreateConnector(Config);
+
+            try
+            {
+                await connector.ConnectAsync();
+                _logger.LogInformation("Connected to database {DatabaseName}", Config.DatabaseName);
+
+                DatabaseInfo dbInfo = await connector.GetDatabaseInfoAsync(Config.DatabaseName ?? "main");
+
+                StringBuilder sb = new StringBuilder();
+
+                foreach (var table in dbInfo.Tables)
+                {
+                    if (tablesFilter != null && !tablesFilter.Contains(table.Name))
+                    {
+                        _logger.LogInformation("Table {TableName} is filtered out", table.Name);
+                        continue;
+                    }
+                    else
+                    {
+                        _logger.LogInformation("Table: {TableName}", table.Name);
+                    }
+
+                    sb.AppendLine($"# [{table.Name}]");
+
+                    foreach (var column in table.Columns)
+                    {
+                        sb.AppendLine($"- {column.Name} ({column.Type}) : {column.Description}");
+                    }
+
+                    sb.AppendLine("");
+                }
+
+                return sb.ToString();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate tables for {DatabaseName}", Config.DatabaseName);
+                return null;
+            }
+            finally
+            {
+                await connector.DisconnectAsync();
+                _logger.LogInformation("Disconnected from database {DatabaseName}", Config.DatabaseName);
+            }
+        }
+
     }
 }

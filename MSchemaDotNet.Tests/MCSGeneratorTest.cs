@@ -193,5 +193,64 @@ namespace MSchemaDotNet.Tests
 
         }
 
+
+        [TestMethod]
+        public async Task TestGetColumnTypeAndDescriptions()
+        {
+            string databaseName = "academic";
+            string databasePath = System.IO.Path.Combine(DatabaseDirectory, databaseName, $"{databaseName}.sqlite");
+
+            var config = new DatabaseConfig
+            {
+                Host = "localhost",
+                Type = DatabaseType.Sqlite,
+                DatabaseName = databaseName,
+                DatabasePath = databasePath,
+                SampleData = new SampleDataConfig
+                {
+                    Limit = 5,
+                    ExcludeBinaryData = true,
+                    ExcludeTextData = false
+                }
+            };
+
+            using var loggerFactory = LoggerFactory.Create(builder =>
+            {
+                builder.SetMinimumLevel(LogLevel.Debug);
+                builder.AddProvider(new TestContextLoggerProvider(TestContext));
+            });
+            ILogger<MCSGenerator> logger = loggerFactory.CreateLogger<MCSGenerator>();
+
+            MCSGenerator mcsGenerator = new MCSGenerator(config, logger);
+            List<string> tablesFilter = new List<string> { "author", "domain", "domain_author" };
+            string? tables = await mcsGenerator.GetColumnTypeAndDescriptions(
+                tablesFilter: tablesFilter);
+            Assert.IsNotNull(tables);
+
+            string expected =
+"""
+# [author]
+- aid (INT) : 
+- homepage (TEXT) : 
+- name (TEXT) : 
+- oid (INT) : 
+
+# [domain]
+- did (INT) : 
+- name (TEXT) : 
+
+# [domain_author]
+- aid (INT) : 
+- did (INT) : 
+""";
+
+            string[] lines = expected.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var line in lines)
+            {
+                Assert.Contains(line, tables, $"Expected line '{line}' not found in the output.");
+            }
+        }
+
+
     }
 }
