@@ -1,6 +1,5 @@
 using MSchemaDotNet.Types;
 using MySqlConnector;
-using Oracle.ManagedDataAccess.Client;
 using System.Data;
 
 namespace MSchemaDotNet.Connectors;
