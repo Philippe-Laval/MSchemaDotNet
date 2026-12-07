@@ -1,6 +1,5 @@
 using MSchemaDotNet.Connectors;
 using MSchemaDotNet.Types;
-using System.Data.Common;
 
 namespace MSchemaDotNet.Tests.Connectors;
 
