@@ -287,28 +287,28 @@ namespace MSchemaDotNet.Tests
             string expected =
 """
 # [architect]
-id,name,nationality,gender
-1,Frank Lloyd Wright,American,male
-2,Frank Gehry,Canadian,male
-3,Zaha Hadid,Iraqi, British,female
-4,Mies Van Der Rohe,German, American,male
-5,Le Corbusier,Swiss, French,male
+"id","name","nationality","gender"
+"1","Frank Lloyd Wright","American","male"
+"2","Frank Gehry","Canadian","male"
+"3","Zaha Hadid","Iraqi, British","female"
+"4","Mies Van Der Rohe","German, American","male"
+"5","Le Corbusier","Swiss, French","male"
 
 # [bridge]
-architect_id,id,name,location,length_meters,length_feet
-1,1,Xian Ren Qiao (Fairy Bridge),Guangxi , China,121,400
-2,2,Landscape Arch,Arches National Park , Utah , USA,88,290
-3,3,Kolob Arch,Zion National Park , Utah , USA,87,287
-4,4,Aloba Arch,Ennedi Plateau , Chad,76,250
-5,5,Morning Glory Natural Bridge,Negro Bill Canyon , Utah , USA,74,243
+"architect_id","id","name","location","length_meters","length_feet"
+"1","1","Xian Ren Qiao (Fairy Bridge)","Guangxi , China","121","400"
+"2","2","Landscape Arch","Arches National Park , Utah , USA","88","290"
+"3","3","Kolob Arch","Zion National Park , Utah , USA","87","287"
+"4","4","Aloba Arch","Ennedi Plateau , Chad","76","250"
+"5","5","Morning Glory Natural Bridge","Negro Bill Canyon , Utah , USA","74","243"
 
 # [mill]
-architect_id,id,location,name,type,built_year,notes
-1,1,Coswarem,Le Vieux Molen,Grondzeiler,1840,Molenechos (Dutch)
-1,2,Donceel,Moulin Bertrand,Grondzeiler,1890,Molenechos (Dutch)
-2,3,Fexhe-le-haut-Clocher,Moulin de Fexhe,Grondzeiler,1843,Molenechos (Dutch)
-3,4,Momalle,Moulin de Momalle,Bergmolen,1850,Molenechos (Dutch)
-4,5,Othée,Moulin du Château,Grondzeiler,1856,Molenechos (Dutch)
+"architect_id","id","location","name","type","built_year","notes"
+"1","1","Coswarem","Le Vieux Molen","Grondzeiler","1840","Molenechos (Dutch)"
+"1","2","Donceel","Moulin Bertrand","Grondzeiler","1890","Molenechos (Dutch)"
+"2","3","Fexhe-le-haut-Clocher","Moulin de Fexhe","Grondzeiler","1843","Molenechos (Dutch)"
+"3","4","Momalle","Moulin de Momalle","Bergmolen","1850","Molenechos (Dutch)"
+"4","5","Othée","Moulin du Château","Grondzeiler","1856","Molenechos (Dutch)"
 """;
 
             string[] lines = expected.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
@@ -317,9 +317,6 @@ architect_id,id,location,name,type,built_year,notes
                 Assert.Contains(line, tables, $"Expected line '{line}' not found in the output.");
             }
         }
-
-
-
 
         [TestMethod]
         public async Task TestGetPromptForTableLinking()
