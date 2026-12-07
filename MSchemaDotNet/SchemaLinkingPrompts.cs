@@ -142,11 +142,11 @@ namespace MSchemaDotNet
             
             <example1>
             ### SQLite SQL tables, with their properties:
-            # customers(CustomerID:integer, Segment:text,Currency:text)
-            # gasstations(GasStationID:integer,ChainID:integer,Country:text,Segment: text) 
-            # products(ProductID:integer,Description:text) 
-            # transactions_1k(TransactionID: integer,Date:date,Time:text,CustomerID: integer,CardID:integer,GasStationID:integer,ProductID:integer,Amount: integer,Price:real) 
-            # yearmonth(CustomerID:integer, Date:text,Consumption:real) 
+            # customers (CustomerID: integer, Segment: text, Currency: text )
+            # gasstations (GasStationID: integer, ChainID: integer, Country: text, Segment: text ) 
+            # products (ProductID: integer, Description: text ) 
+            # transactions_1k (TransactionID: integer, Date: date, Time: text, CustomerID: integer, CardID: integer, GasStationID: integer, ProductID: integer, Amount: integer, Price: real ) 
+            # yearmonth (CustomerID: integer, Date: text, Consumption: real ) 
             
             ### Question:
             For all the people who paid more than 29.00 per unit of product id No. 5. Give their consumption status in the August of 2012. 
@@ -157,11 +157,11 @@ namespace MSchemaDotNet
             
             <example2>
             ### SQLite SQL tables, with their properties: 
-            # customers(CustomerID:integer,Segment:text,Currency:text) 
-            # gasstations(GasStationID:integer,ChainID:integer,Country:text,Segment: text) 
-            # products(ProductID:integer,Description:text) 
-            # transactions_1k(TransactionID:integer,Date:date,Time:text,CustomerID:integer,CardID:integer,GasStationID:integer,ProductID:integer,Amount:integer,Price:real) 
-            # yearmonth(CustomerID:integer,Date:text,Consumption:real) 
+            # customers ( CustomerID: integer, Segment: text, Currency: text ) 
+            # gasstations (GasStationID: integer, ChainID: integer, Country: text, Segment: text ) 
+            # products (ProductID: integer, Description: text ) 
+            # transactions_1k (TransactionID: integer, Date: date, Time: text, CustomerID: integer, CardID: integer, GasStationID: integer, ProductID: integer, Amount: integer, Price: real ) 
+            # yearmonth (CustomerID: integer, Date: text, Consumption: real ) 
             
             ### Question:
             How much did customer 6 consume in total between August and November 2013? 
@@ -172,7 +172,7 @@ namespace MSchemaDotNet
 
             <example3> 
             ### SQLite SQL tables, with their properties: 
-            #drivers(driverId:integer,driverRef:text,number:integer,code:text, forename:text,surname:text,dob:date,nationality:text,url:text) 
+            # drivers ( driverId: integer, driverRef: text, number: integer, code: text, forename: text, surname: text, dob: date, nationality: text, url: text ) 
             
             ### Question:
             How many Australian drivers who were born in 1980? 
@@ -204,11 +204,11 @@ namespace MSchemaDotNet
             
             <example1>
             ### {{databaseType}} SQL tables, with their properties:
-            # customers(CustomerID:integer, Segment:text,Currency:text)
-            # gasstations(GasStationID:integer,ChainID:integer,Country:text,Segment: text) 
-            # products(ProductID:integer,Description:text) 
-            # transactions_1k(TransactionID: integer,Date:date,Time:text,CustomerID: integer,CardID:integer,GasStationID:integer,ProductID:integer,Amount: integer,Price:real) 
-            # yearmonth(CustomerID:integer, Date:text,Consumption:real) 
+            # customers ( CustomerID: integer, Segment: text, Currency: text )
+            # gasstations ( GasStationID: integer, ChainID: integer, Country: text, Segment: text ) 
+            # products ( ProductID: integer, Description: text ) 
+            # transactions_1k ( TransactionID: integer, Date: date, Time: text, CustomerID: integer, CardID: integer, GasStationID: integer, ProductID: integer, Amount: integer, Price: real ) 
+            # yearmonth ( CustomerID: integer, Date: text, Consumption: real ) 
             
             ### Question:
             For all the people who paid more than 29.00 per unit of product id No. 5. Give their consumption status in the August of 2012. 
@@ -219,11 +219,11 @@ namespace MSchemaDotNet
             
             <example2>
             ### {{databaseType}} SQL tables, with their properties: 
-            # customers(CustomerID:integer,Segment:text,Currency:text) 
-            # gasstations(GasStationID:integer,ChainID:integer,Country:text,Segment: text) 
-            # products(ProductID:integer,Description:text) 
-            # transactions_1k(TransactionID:integer,Date:date,Time:text,CustomerID:integer,CardID:integer,GasStationID:integer,ProductID:integer,Amount:integer,Price:real) 
-            # yearmonth(CustomerID:integer,Date:text,Consumption:real) 
+            # customers ( CustomerID: integer, Segment: text, Currency: text ) 
+            # gasstations ( GasStationID: integer, ChainID: integer, Country: text, Segment: text ) 
+            # products ( ProductID: integer, Description: text ) 
+            # transactions_1k ( TransactionID: integer, Date: date, Time: text, CustomerID: integer, CardID: integer, GasStationID: integer, ProductID: integer, Amount: integer, Price: real ) 
+            # yearmonth ( CustomerID: integer, Date: text, Consumption: real ) 
             
             ### Question:
             How much did customer 6 consume in total between August and November 2013? 
@@ -234,7 +234,7 @@ namespace MSchemaDotNet
 
             <example3> 
             ### {{databaseType}} SQL tables, with their properties: 
-            # drivers(driverId:integer,driverRef:text,number:integer,code:text, forename:text,surname:text,dob:date,nationality:text,url:text) 
+            # drivers ( driverId: integer, driverRef: text, number: integer, code: text, forename: text, surname: text, dob: date, nationality: text, url: text ) 
             
             ### Question:
             How many Australian drivers who were born in 1980? 
