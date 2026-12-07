@@ -262,6 +262,69 @@ public sealed class OceanBaseOracleConnector : BaseConnector
         }
     }
 
+    public override async Task<IReadOnlyList<string>> GetSampleInCsvFormatAsync(
+        string database,
+        string table,
+        int? limit = null,
+        CancellationToken cancellationToken = default)
+    {
+        var result = new List<string>();
+
+        if (_connection == null)
+        {
+            throw new InvalidOperationException("Not connected to database");
+        }
+
+        var limitValue = limit ?? 3;
+
+        try
+        {
+            IReadOnlyList<ColumnInfo> columns = await GetColumnsAsync(database, table, cancellationToken);
+
+            string csvHeader = string.Join(",", columns.Select(c => c.Name));
+            result.Add(csvHeader);
+
+            string selectAllColumnsPart = string.Join(", ", columns.Select(c => $"\"{c.Name}\""));
+
+            // Oracle uses ROWNUM for limiting
+            var sql = $"""
+                SELECT {selectAllColumnsPart} 
+                FROM "{database.ToUpperInvariant()}"."{table.ToUpperInvariant()}" 
+                WHERE ROWNUM <= :limit
+                """;
+
+            await using var command = new OracleCommand(sql, _connection);
+            command.Parameters.Add(new OracleParameter("limit", limitValue));
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                List<string> csvRowValue = new List<string>();
+                for (int i = 0; i < columns.Count; i++)
+                {
+                    if (!reader.IsDBNull(i))
+                    {
+                        var value = reader.GetValue(i)?.ToString();
+                        csvRowValue.Add(value ?? "null");
+                    }
+                    else
+                    {
+                        csvRowValue.Add("null");
+                    }
+                }
+                result.Add(string.Join(",", csvRowValue));
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Warning: Failed to get sample data for {database}.{table}: {ex.Message}");
+            return Array.Empty<string>();
+        }
+    }
+
     /// <summary>
     /// Batch retrieves column information for all tables (optimized performance).
     /// </summary>

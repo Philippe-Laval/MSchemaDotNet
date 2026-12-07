@@ -52,12 +52,26 @@ public abstract class BaseConnector
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets sample data for a specific column.
+    /// Gets sample data for a specific column (unique non null values).
     /// </summary>
     public abstract Task<IReadOnlyList<string>> GetSampleDataAsync(
         string database,
         string table,
         string columnName,
+        int? limit = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets sample data for a table in csv format (first value is the cvs head line)
+    /// </summary>
+    /// <param name="database"></param>
+    /// <param name="table"></param>
+    /// <param name="limit"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public abstract Task<IReadOnlyList<string>> GetSampleInCsvFormatAsync(
+        string database,
+        string table,
         int? limit = null,
         CancellationToken cancellationToken = default);
 

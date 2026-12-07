@@ -1,5 +1,6 @@
 using MSchemaDotNet.Types;
 using MySqlConnector;
+using Oracle.ManagedDataAccess.Client;
 using System.Data;
 
 namespace MSchemaDotNet.Connectors;
@@ -165,6 +166,65 @@ public class MySQLConnector : BaseConnector
         catch (Exception ex)
         {
             Console.WriteLine($"Failed to get sample data for {database}.{table}.{columnName}: {ex.Message}");
+            return Array.Empty<string>();
+        }
+    }
+
+    public override async Task<IReadOnlyList<string>> GetSampleInCsvFormatAsync(
+        string database,
+        string table,
+        int? limit = null,
+        CancellationToken cancellationToken = default)
+    {
+        var result = new List<string>();
+
+        if (_connection == null)
+        {
+            throw new InvalidOperationException("Not connected to database");
+        }
+
+        var sampleLimit = limit ?? 3;
+
+        try
+        {
+            IReadOnlyList<ColumnInfo> columns = await GetColumnsAsync(database, table, cancellationToken);
+
+            string csvHeader = string.Join(",", columns.Select(c => c.Name));
+            result.Add(csvHeader);
+
+            string selectAllColumnsPart = string.Join(", ", columns.Select(c => $"`{c.Name}`"));
+
+            var query = $"SELECT {selectAllColumnsPart} FROM `{database}`.`{table}` LIMIT @limit";
+
+            await using var command = new MySqlCommand(query, _connection);
+            command.Parameters.AddWithValue("@limit", sampleLimit);
+
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                List<string> csvRowValue = new List<string>();
+                for (int i = 0; i < columns.Count; i++)
+                {
+                    if (!reader.IsDBNull(i))
+                    {
+                        var value = reader.GetValue(i)?.ToString();
+                        csvRowValue.Add(value ?? "null");
+                    }
+                    else
+                    {
+                        csvRowValue.Add("null");
+                    }
+                }
+                result.Add(string.Join(",", csvRowValue));
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Warning: Failed to get sample data for {database}.{table}: {ex.Message}");
             return Array.Empty<string>();
         }
     }

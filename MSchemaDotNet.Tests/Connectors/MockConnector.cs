@@ -1,5 +1,6 @@
 using MSchemaDotNet.Connectors;
 using MSchemaDotNet.Types;
+using System.Data.Common;
 
 namespace MSchemaDotNet.Tests.Connectors;
 
@@ -211,6 +212,60 @@ internal sealed class MockConnector : BaseConnector
 
         return Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
     }
+
+    public override async Task<IReadOnlyList<string>> GetSampleInCsvFormatAsync(
+        string database,
+        string table,
+        int? limit = null,
+        CancellationToken cancellationToken = default)
+    {
+        var result = new List<string>();
+
+        try
+        {
+            IReadOnlyList<ColumnInfo> columns = await GetColumnsAsync(database, table, cancellationToken);
+
+            string csvHeader = string.Join(",", columns.Select(c => c.Name));
+            result.Add(csvHeader);
+
+            if (_sampleData.TryGetValue(database, out var dbData) &&
+                dbData.TryGetValue(table, out var tableData))
+            {
+                var limitValue = limit ?? 3;
+
+                List<string> columnNames = columns.Select(c => c.Name).ToList();
+
+                for (int index = 0; index < limitValue; index++)
+                {
+                    string csvRow = string.Join(",", columnNames.Select(columnName =>
+                    {
+                        if (tableData.TryGetValue(columnName, out var data))
+                        {
+                            if (data is not null && index < data.Count)
+                            {
+                                return data[index] ?? string.Empty;
+                            }
+                            else
+                            {
+                                return string.Empty;
+                            }   
+                        }
+                        return string.Empty;
+                    }));
+
+                    result.Add(csvRow);
+                }
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Warning: Failed to get sample data for {database}.{table}: {ex.Message}");
+            return Array.Empty<string>();
+        }
+    }
+
 
     public override Task<IReadOnlyList<ForeignKeyInfo>> GetForeignKeysAsync(string database, CancellationToken cancellationToken = default)
     {

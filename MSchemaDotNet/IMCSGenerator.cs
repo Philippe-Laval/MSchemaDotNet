@@ -10,5 +10,11 @@ namespace MSchemaDotNet
             bool includeColumnTypes = false,
             bool includeForeignKeys = true,
             IReadOnlyList<string>? tablesFilter = null);
+
+        Task<string?> GetColumnTypeAndDescriptions(
+            IReadOnlyList<string>? tablesFilter = null);
+
+        Task<string?> GetSampleRowsInCsvFormat(
+            IReadOnlyList<string>? tablesFilter = null);
     }
 }

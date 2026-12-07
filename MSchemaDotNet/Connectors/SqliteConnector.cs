@@ -124,6 +124,20 @@ public sealed class SqliteConnector : BaseConnector
         return columns;
     }
 
+    /// <summary>
+    /// Récupère un ensemble de valeurs d’exemple distinctes et non nulles à partir d’une colonne de table.
+    /// </summary>
+    /// <remarks>La méthode filtre les valeurs nulles et la chaîne littérale "null". Si la colonne n’existe
+    /// pas, si la table ne contient pas de colonnes exploitables, ou si une erreur survient, une liste vide est
+    /// retournée. Lorsque <paramref name="limit"/> est <see langword="null"/>, une limite de 3 est utilisée.</remarks>
+    /// <param name="database">Nom de la base de données contenant la table cible.</param>
+    /// <param name="table">Nom de la table à interroger.</param>
+    /// <param name="columnName">Nom de la colonne à échantillonner.</param>
+    /// <param name="limit">Nombre maximal de valeurs à retourner. Utilise la valeur par défaut si non spécifié.</param>
+    /// <param name="cancellationToken">Jeton utilisé pour propager une demande d’annulation de l’opération asynchrone.</param>
+    /// <returns>Une liste en lecture seule de valeurs de colonne converties en chaîne. Retourne une liste vide si aucune valeur
+    /// valide n’est disponible ou en cas d’échec.</returns>
+    /// <exception cref="InvalidOperationException">Levée lorsque la connexion à la base de données n’est pas initialisée.</exception>
     public override async Task<IReadOnlyList<string>> GetSampleDataAsync(
         string database,
         string table,
@@ -184,6 +198,67 @@ public sealed class SqliteConnector : BaseConnector
         catch (Exception ex)
         {
             Console.WriteLine($"Warning: Failed to get sample data for {database}.{table}.{columnName}: {ex.Message}");
+            return Array.Empty<string>();
+        }
+    }
+
+    public override async Task<IReadOnlyList<string>> GetSampleInCsvFormatAsync(
+        string database,
+        string table,
+        int? limit = null,
+        CancellationToken cancellationToken = default)
+    {
+        var result = new List<string>();
+
+        if (_connection == null)
+        {
+            throw new InvalidOperationException("Not connected to database");
+        }
+
+        var limitValue = limit ?? 3;
+
+        try
+        {
+            IReadOnlyList<ColumnInfo> columns = await GetColumnsAsync(database, table, cancellationToken);
+
+            string csvHeader = string.Join(",", columns.Select(c => c.Name));
+            result.Add(csvHeader);
+
+            string selectAllColumnsPart = string.Join(", ", columns.Select(c => QuoteIdentifier(c.Name)));
+
+            await using var command = _connection.CreateCommand();
+            command.CommandText = $"""
+                SELECT {selectAllColumnsPart}
+                FROM {QuoteIdentifier(table)}
+                LIMIT @limit
+                """;
+            command.Parameters.AddWithValue("@limit", limitValue);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                List<string> csvRowValue = new List<string>();
+                for (int i = 0; i < columns.Count; i++)
+                {
+                    if (!reader.IsDBNull(i))
+                    {
+                        var value = reader.GetValue(i)?.ToString();
+                        csvRowValue.Add(value ?? "null");
+                    }
+                    else
+                    {
+                        csvRowValue.Add("null");
+                    }
+                }
+                result.Add(string.Join(",", csvRowValue));
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Warning: Failed to get sample data for {database}.{table}: {ex.Message}");
             return Array.Empty<string>();
         }
     }
