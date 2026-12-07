@@ -231,9 +231,34 @@ internal sealed class MockConnector : BaseConnector
             if (_sampleData.TryGetValue(database, out var dbData) &&
                 dbData.TryGetValue(table, out var tableData))
             {
+                List<string> columnNames = columns.Select(c => c.Name).ToList();
+
+                int maxCount = 0;
+                foreach (var columnName in columnNames)
+                {
+                    if (tableData.TryGetValue(columnName, out List<string>? data))
+                    {
+                        if (data is not null)
+                        {
+                            if (data.Count > maxCount)
+                            {
+                                maxCount = data.Count;
+                            }
+                        }
+                    }
+                }
+
                 var limitValue = limit ?? 3;
 
-                List<string> columnNames = columns.Select(c => c.Name).ToList();
+                if (maxCount == 0)
+                {
+                    return result;
+                }
+
+                if (maxCount < limitValue)
+                {
+                    limitValue = maxCount;
+                }
 
                 for (int index = 0; index < limitValue; index++)
                 {
