@@ -7,7 +7,7 @@ namespace MSchemaDotNet
     {
         DatabaseConfig Config { get; set; }
 
-        Task<string> GetPromptForTableLinking(string databaseType, string question, List<string> knowledgeEvidences);
+        Task<string> GetPromptForTableLinking(string databaseType, string? schema, string question, List<string> knowledgeEvidences);
 
         Task<string> GetPromptForColumnLinking(string databaseType, IReadOnlyList<string> tablesFilter, string question, List<string> knowledgeEvidences);
 

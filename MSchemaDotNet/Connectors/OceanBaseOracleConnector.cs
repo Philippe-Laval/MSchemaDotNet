@@ -1,6 +1,5 @@
-using Google.Protobuf.WellKnownTypes;
-using MSchemaDotNet.Types;
 using Oracle.ManagedDataAccess.Client;
+using MSchemaDotNet.Types;
 
 namespace MSchemaDotNet.Connectors;
 

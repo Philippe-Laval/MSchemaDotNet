@@ -1,4 +1,3 @@
-using Google.Protobuf.WellKnownTypes;
 using MSchemaDotNet.Connectors;
 using MSchemaDotNet.Types;
 

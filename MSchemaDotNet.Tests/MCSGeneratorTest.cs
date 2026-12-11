@@ -355,7 +355,7 @@ namespace MSchemaDotNet.Tests
                 "triple bond refers to bond_type = '#'"
             };
 
-            string prompt = await mcsGenerator.GetPromptForTableLinking(databaseType, question, knowledgeEvidences);
+            string prompt = await mcsGenerator.GetPromptForTableLinking(databaseType, null, question, knowledgeEvidences);
             Assert.IsNotNull(prompt);
         }
 

@@ -21,11 +21,21 @@ namespace MSchemaDotNet
             Config = config;
         }
 
-        public async Task<string> GetPromptForTableLinking(string databaseType, string question, List<string> knowledgeEvidences)
+        /// <summary>
+        /// Get Prompt For Table Linking
+        /// </summary>
+        /// <param name="databaseType"></param>
+        /// <param name="schema">the database schema if already known (we can cache it since the table linking prompt will use all tables)</param>
+        /// <param name="question"></param>
+        /// <param name="knowledgeEvidences"></param>
+        /// <returns></returns>
+        public async Task<string> GetPromptForTableLinking(string databaseType, string? schema, string question, List<string> knowledgeEvidences)
         {
-            string? schema = await GetTableDescriptions(includeColumnTypes: false,
+            // We have to get the database schema
+            schema ??= await GetTableDescriptions(includeColumnTypes: false,
                 includeForeignKeys: true,
                 tablesFilter: null) ?? string.Empty;
+
             return SchemaLinkingPrompts.GetPromptForTableLinking(databaseType, schema, question, knowledgeEvidences);
         }
 
